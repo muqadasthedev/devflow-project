@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import {
-  ArrowLeft, CalendarDays, Target, Users as UsersIcon, Trophy,
-  CircleDot, GitBranch, Pencil, Plus, Check,
+  ArrowLeft, CalendarDays, Target, Trophy,
+  CircleDot, GitBranch, Plus, Check,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { useData } from "@/store/DataContext";
@@ -10,10 +10,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge, projectStatusTone, priorityTone, taskStatusTone, labelize } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { ProgressBar, PageHeader } from "@/components/ui/primitives";
+import { Modal } from "@/components/ui/primitives";
+import { Field, Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Modal, Field, Input } from "@/components/ui/primitives";
 import { formatDate, dueLabel, percent } from "@/lib/utils";
-import type { TaskStatus } from "@/types";
+import type { TaskStatus, User } from "@/types";
 
 const taskColumns: TaskStatus[] = ["todo", "in-progress", "in-review", "done"];
 
@@ -35,7 +36,7 @@ export default function ProjectDetailPage() {
   const passed = projectTests.filter((tc) => tc.status === "passed").length;
   const executed = projectTests.filter((tc) => tc.status !== "not-run").length;
   const owner = users.find((u) => u.id === project.ownerId);
-  const members = project.memberIds.map((mid) => users.find((u) => u.id === mid)).filter(Boolean) as typeof users;
+  const members = project.memberIds.map((mid) => users.find((u) => u.id === mid)).filter(Boolean) as User[];
 
   const statusData = taskColumns.map((s) => ({
     name: labelize(s),

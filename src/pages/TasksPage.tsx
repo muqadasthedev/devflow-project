@@ -4,7 +4,7 @@ import { useData } from "@/store/DataContext";
 import { PageHeader, SearchInput, EmptyState } from "@/components/ui/primitives";
 import { Select } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Badge, priorityTone, taskStatusTone, labelize } from "@/components/ui/Badge";
+import { Badge, priorityTone, labelize } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { TaskForm } from "@/components/tasks/TaskForm";
 import { TaskCard } from "@/components/tasks/TaskCard";

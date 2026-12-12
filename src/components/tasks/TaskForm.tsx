@@ -117,5 +117,3 @@ export function TaskForm({
     </Modal>
   );
 }
-
-}

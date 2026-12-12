@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { statusColorMap } from "./statMeta";
 
 export function StatCard({
   label,

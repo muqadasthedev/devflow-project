@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Mail, Pencil, Trash2, Plus, UserPlus, Check, Clock, Circle } from "lucide-react";
+import { Mail, Pencil, Trash2, UserPlus, Check, Clock, Circle } from "lucide-react";
 import { useData } from "@/store/DataContext";
 import { PageHeader, SearchInput, Modal, ConfirmDialog, EmptyState } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/Button";
@@ -269,7 +269,7 @@ export default function TeamPage() {
                 {memberTasks(detail).filter((t) => t.status !== "done").slice(0, 5).map((t) => (
                   <div key={t.id} className="flex items-center justify-between rounded-md border border-slate-100 px-2.5 py-1.5">
                     <span className="truncate text-xs text-slate-700">{t.title}</span>
-                    <Badge tone={taskStatusTone(t.status)}>{labelize(t.status)}</Badge>
+                    <Badge tone={taskStatusTone[t.status]}>{labelize(t.status)}</Badge>
                   </div>
                 ))}
                 {memberTasks(detail).filter((t) => t.status !== "done").length === 0 && (

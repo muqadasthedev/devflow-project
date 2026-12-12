@@ -12,7 +12,7 @@ import { Avatar, AvatarStack } from "@/components/ui/Avatar";
 import { ProgressBar, PageHeader } from "@/components/ui/primitives";
 import { formatDate, dueLabel, percent } from "@/lib/utils";
 import { TASK_STATUSES, statusColorMap } from "@/components/ui/statMeta";
-import type { TaskStatus } from "@/types";
+import type { TaskStatus, User } from "@/types";
 
 const STATUS_COLORS: Record<TaskStatus, string> = {
   todo: "#94a3b8",
@@ -22,7 +22,7 @@ const STATUS_COLORS: Record<TaskStatus, string> = {
 };
 
 export default function DashboardPage() {
-  const { projects, tasks, defects, testCases, testRuns, users, settings, currentUserId } = useData();
+  const { projects, tasks, defects, testCases, users, settings, currentUserId } = useData();
   const me = users.find((u) => u.id === currentUserId);
 
   const activeProjects = projects.filter((p) => p.status === "active").length;
@@ -231,7 +231,7 @@ export default function DashboardPage() {
             {recentProjects.map((p) => {
               const pt = tasks.filter((t) => t.projectId === p.id);
               const done = pt.filter((t) => t.status === "done").length;
-              const members = p.memberIds.map((id) => users.find((u) => u.id === id)).filter(Boolean) as typeof users;
+              const members = p.memberIds.map((id) => users.find((u) => u.id === id)).filter(Boolean) as User[];
               return (
                 <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-lg border border-slate-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/30">
                   <div className="flex items-center justify-between gap-2">

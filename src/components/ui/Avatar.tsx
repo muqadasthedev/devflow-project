@@ -1,4 +1,3 @@
-import * as React from "react";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/utils";
 
@@ -36,7 +35,7 @@ export function AvatarStack({
   members,
   max = 4,
 }: {
-  members: { name: string; color: string }[];
+  members: { name: string; avatarColor: string }[];
   max?: number;
 }) {
   const shown = members.slice(0, max);
@@ -44,7 +43,7 @@ export function AvatarStack({
   return (
     <div className="flex -space-x-1.5">
       {shown.map((m, i) => (
-        <Avatar key={i} name={m.name} color={m.color} size="xs" className="ring-2 ring-white" />
+        <Avatar key={i} name={m.name} color={m.avatarColor} size="xs" className="ring-2 ring-white" />
       ))}
       {rest > 0 && (
         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[9px] font-semibold text-slate-600 ring-2 ring-white">

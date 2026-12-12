@@ -3,8 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Bell, Check, ChevronDown, Search, LogOut, CircleUser as UserCircle, Settings as SettingsIcon, Building2, Trash2, CheckCheck } from "lucide-react";
 import { useData } from "@/store/DataContext";
 import { Avatar } from "@/components/ui/Avatar";
-import { cn, relativeDays, labelize } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
+import { cn, relativeDays } from "@/lib/utils";
 
 export function Topbar({
   onNavigate,

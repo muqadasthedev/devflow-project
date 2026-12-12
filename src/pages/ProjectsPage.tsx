@@ -9,7 +9,7 @@ import { Avatar, AvatarStack } from "@/components/ui/Avatar";
 import { Field, Input, Textarea, Select } from "@/components/ui/Input";
 import { formatDate, percent } from "@/lib/utils";
 import { PRIORITIES } from "@/components/ui/statMeta";
-import type { Project, ProjectStatus, Priority } from "@/types";
+import type { Project, ProjectStatus, Priority, User } from "@/types";
 
 const STATUSES: ProjectStatus[] = ["planning", "active", "on-hold", "completed"];
 
@@ -246,7 +246,7 @@ export default function ProjectsPage() {
               {filtered.map((p) => {
                 const pt = tasks.filter((t) => t.projectId === p.id);
                 const done = pt.filter((t) => t.status === "done").length;
-                const members = p.memberIds.map(getUser).filter(Boolean) as typeof users;
+                const members = p.memberIds.map(getUser).filter(Boolean) as User[];
                 const owner = getUser(p.ownerId);
                 return (
                   <tr key={p.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">

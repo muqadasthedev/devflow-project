@@ -4,7 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { useData } from "@/store/DataContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
-import { Badge, labelize, testStatusTone } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { PageHeader, ProgressBar } from "@/components/ui/primitives";
 import { formatDate, percent } from "@/lib/utils";
 
