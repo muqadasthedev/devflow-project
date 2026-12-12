@@ -22,15 +22,23 @@ export function StatCard({
     deltaClass = numericDelta === 0 ? "text-slate-500" : good ? "text-emerald-600" : "text-red-600";
   }
   const iconBg: Record<string, string> = {
-    blue: "bg-blue-50 text-blue-600",
-    green: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    red: "bg-red-50 text-red-600",
-    slate: "bg-slate-100 text-slate-600",
+    blue: "bg-stat-gradient-blue text-indigo-600",
+    green: "bg-stat-gradient-green text-emerald-600",
+    amber: "bg-stat-gradient-amber text-amber-600",
+    red: "bg-stat-gradient-red text-rose-600",
+    slate: "bg-stat-gradient-slate text-slate-600",
+  };
+  const accentBar: Record<string, string> = {
+    blue: "from-indigo-500 to-sky-400",
+    green: "from-emerald-500 to-teal-400",
+    amber: "from-amber-500 to-orange-400",
+    red: "from-rose-500 to-red-400",
+    slate: "from-slate-400 to-slate-300",
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="card-hover relative overflow-hidden rounded-xl border border-slate-200/70 bg-white/80 p-5 shadow-sm shadow-slate-200/50 backdrop-blur-sm">
+      <span className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", accentBar[tone])} />
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500">{label}</p>

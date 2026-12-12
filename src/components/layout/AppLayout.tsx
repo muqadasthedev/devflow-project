@@ -80,7 +80,7 @@ export function AppLayout() {
     (location.pathname.startsWith("/projects/") ? "Project details" : "Test run details");
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="bg-page-gradient flex h-screen overflow-hidden">
       {/* Mobile overlay */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onClick={() => setMobileOpen(false)} />

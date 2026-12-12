@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { loadAll, persistAll, resetAll } from "@/data/storage";
+import { loadAll, persistAll, resetAll, type AppData, type AppSettings } from "@/data/storage";
 import { daysAhead } from "@/data/mockData";
 import type {
-  AppSettings, Defect, Notification, Project, Task, TestCase, TestRun, User,
+  Defect, Notification, Project, Task, TestCase, TestRun, User,
 } from "@/types";
 
 let nextId = 1;

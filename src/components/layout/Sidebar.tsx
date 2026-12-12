@@ -30,11 +30,11 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
   const linkClass = (isActive: boolean) =>
     cn(
-      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
       collapsed && "justify-center px-2",
       isActive
-        ? "bg-blue-600/15 text-blue-400"
-        : "text-slate-400 hover:bg-white/5 hover:text-slate-200",
+        ? "bg-gradient-to-r from-indigo-500/25 to-sky-500/10 text-white shadow-sm ring-1 ring-indigo-400/30"
+        : "text-slate-400 hover:bg-white/5 hover:text-white",
     );
 
   const qaActive = ["/qa", "/test-cases", "/test-runs", "/defects"].some((p) =>
@@ -44,12 +44,12 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   return (
     <aside
       className={cn(
-        "flex h-full flex-col bg-navy-900 text-slate-300 transition-all duration-200",
+        "flex h-full flex-col bg-sidebar-gradient text-slate-300 transition-all duration-200",
         collapsed ? "w-16" : "w-60",
       )}
     >
       <div className={cn("flex h-14 items-center gap-2.5 border-b border-white/5 px-4", collapsed && "justify-center px-2")}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-white">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient text-white shadow-md shadow-indigo-500/40">
           <Zap className="h-4 w-4" />
         </span>
         {!collapsed && (
@@ -72,7 +72,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
         <div className="space-y-0.5">
           {!collapsed && (
-            <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider", qaActive ? "text-blue-400" : "text-slate-500")}>
+            <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider", qaActive ? "text-indigo-300" : "text-slate-500")}>
               Quality Assurance
             </p>
           )}
@@ -95,7 +95,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
               <item.icon className="h-4 w-4 shrink-0" />
               {!collapsed && item.label}
               {item.to === "/notifications" && unread > 0 && (
-                <span className={cn("ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white", collapsed && "absolute")}>
+                <span className={cn("ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-gradient-to-r from-rose-500 to-red-500 px-1 text-[10px] font-semibold text-white shadow-sm", collapsed && "absolute")}>
                   {unread}
                 </span>
               )}

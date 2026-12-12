@@ -31,7 +31,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-indigo-100/70 bg-white/70 px-4 backdrop-blur-md lg:px-6">
       <h2 className="hidden text-sm font-semibold text-slate-900 md:block">{title}</h2>
 
       <div className="relative ml-auto w-full max-w-xs lg:max-w-sm">

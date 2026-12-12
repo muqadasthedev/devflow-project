@@ -39,18 +39,18 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-10 w-full rounded-xl border border-slate-200 bg-white shadow-xl",
+          "relative z-10 w-full rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-indigo-900/20",
           width,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 rounded-t-2xl border-b border-indigo-100/80 bg-brand-gradient-soft px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-md p-1 text-slate-400 hover:bg-white hover:text-slate-600"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -120,8 +120,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
-      <div className="rounded-full bg-slate-100 p-3 text-slate-400">{icon}</div>
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-200 bg-brand-gradient-soft px-6 py-12 text-center">
+      <div className="rounded-full bg-white p-3 text-indigo-500 shadow-sm ring-1 ring-indigo-100">{icon}</div>
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <p className="max-w-sm text-xs text-slate-500">{message}</p>
       {action && <div className="mt-2">{action}</div>}
@@ -175,7 +175,7 @@ export function PageHeader({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+        {description && <p className="mt-0.5 max-w-2xl text-sm text-slate-500">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -203,10 +203,15 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   const clamped = Math.max(0, Math.min(100, value));
-  const color = clamped >= 80 ? "bg-emerald-500" : clamped >= 40 ? "bg-blue-500" : "bg-amber-500";
+  const color =
+    clamped >= 80
+      ? "bg-gradient-to-r from-emerald-500 to-teal-400"
+      : clamped >= 40
+        ? "bg-gradient-to-r from-indigo-500 to-sky-400"
+        : "bg-gradient-to-r from-amber-500 to-orange-400";
   return (
     <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>
-      <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${clamped}%` }} />
+      <div className={cn("h-full rounded-full transition-all duration-500", color)} style={{ width: `${clamped}%` }} />
     </div>
   );
 }
