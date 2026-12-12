@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Check, ChevronDown, Search, LogOut, CircleUser as UserCircle, Settings as SettingsIcon, Building2, Trash2, CheckCheck } from "lucide-react";
+import { Bell, Check, ChevronDown, Search, LogOut, CircleUser as UserCircle, Settings as SettingsIcon, Building2, Trash2, CheckCheck, RotateCcw } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { useData } from "@/store/DataContext";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn, relativeDays } from "@/lib/utils";
@@ -13,6 +14,7 @@ export function Topbar({
   title: string;
 }) {
   const { notifications, users, projects, tasks, defects, testCases, currentUserId, settings, markNotificationRead, markAllNotificationsRead, deleteNotification, resetDemoData } = useData();
+  const { profile, signOut } = useAuth();
   const [openPanel, setOpenPanel] = useState<"none" | "bell" | "user" | "workspace">("none");
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -156,7 +158,7 @@ export function Topbar({
           onClick={() => togglePanel("user")}
           className="flex items-center gap-2 rounded-md p-1 pr-2 hover:bg-slate-100"
         >
-          <Avatar name={me?.name ?? "User"} color={me?.avatarColor ?? "#2563eb"} size="sm" />
+                  <Avatar name={profile?.full_name ?? me?.name ?? "User"} color={me?.avatarColor ?? "#4f46e5"} size="sm" />
           <span className="hidden text-xs font-medium text-slate-700 lg:block">{me?.name}</span>
           <ChevronDown className="hidden h-3 w-3 text-slate-400 lg:block" />
         </button>
@@ -176,10 +178,16 @@ export function Topbar({
               </Link>
               <div className="border-t border-slate-100 pt-1">
                 <button
+                  onClick={() => signOut()}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                >
+                  <LogOut className="h-3.5 w-3.5 text-slate-400" /> Sign out
+                </button>
+                <button
                   onClick={() => { if (confirm("Reset all demo data back to the original sample content?")) resetDemoData(); }}
                   className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
                 >
-                  <LogOut className="h-3.5 w-3.5 text-slate-400" /> Reset demo data
+                  <RotateCcw className="h-3.5 w-3.5 text-slate-400" /> Reset demo data
                 </button>
               </div>
             </div>
