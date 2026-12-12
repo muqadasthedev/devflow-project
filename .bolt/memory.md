@@ -7,27 +7,27 @@
 
 ## Brand personality & voice
 
-- Modern, vibrant, energetic feel; user rejects flat/muted combos in favor of gradient-rich styling.
+- Modern, vibrant, energetic; user repeatedly rejects timid/flat styling — wants bold, striking gradient visuals.
 
 ## Visual design & UX direction
 
-- Theme: indigo-to-sky gradient palette as the primary scheme.
-- Sidebar: deep gradient (navy) background with indigo accents.
-- Page background: soft radial gradient.
-- Primary action buttons: glowing indigo-to-cyan gradient.
-- Stat cards: colored gradient accent strips + tinted icon tiles.
-- Cards and top bar: frosted-glass / translucent gradient treatment.
-- Progress bars, modals, empty states, PageHeader (gradient title), ProgressBar, EmptyState all follow the same gradient tinting.
+- Bold violet-indigo-to-cyan gradient scheme (user rejected the earlier indigo/sky pass as "not pretty").
+- Dashboard: large hero banner in deep purple-to-blue gradient with glowing light blobs, white headline text, floating white action button.
+- Page background: vibrant mesh of violet, sky-blue, and pink glows (replaces flat gray / soft radial).
+- Sidebar: colorful gradient glow background with indigo accents.
+- PageHeader: gradient accent bar beside titles on all pages; gradient page titles.
+- Stat cards: gradient accent strips + tinted icon tiles; frosted-glass cards/top bar/modals.
+- Buttons, progress bars, empty states all carry the richer violet-cyan tinting.
 - Icons via lucide-react (logos included); no extra UI/icon packages unless requested.
 
 ## Decisions, constraints & rationale
 
-- Stack: Vite + React, Tailwind CSS, JSX, React hooks; use `@/` path alias for project imports (per `.bolt/prompt`).
-- Restyle is centralized in design-system/theme files plus shared components (sidebar, top bar, primitives) so the whole app inherits the theme.
-- Fixed prior session's broken DataContext import/type errors; build verified passing after refresh.
+- Stack: Vite + React, Tailwind CSS, JSX, React hooks; `@/` path alias for imports (per `.bolt/prompt`).
+- Restyle centralized in design-system/theme files + shared components (sidebar, top bar, primitives, PageHeader, hero) so the whole app inherits the theme.
+- Two styling iterations so far; first pass (indigo/sky) was judged "not pretty" — second pass went bolder with mesh background and hero.
 
 ## Open questions & assumptions
 
-- Assume user wants gradients app-wide, not just on heroes/CTAs; confirm if they want more subtlety anywhere.
-- Exact indigo/sky shades not pinned down; may need tuning based on user feedback ("eww" feedback was about prior combo).
-- Dark/light mode behavior with the new gradient theme not yet addressed.
+- Whether the bolder pass hits the mark is unconfirmed; if not, user may point to a worst page to focus on.
+- Dark/light mode behavior with gradient theme not yet addressed.
+- Exact gradient shades (violet/indigo/cyan) not pinned; may need tuning.

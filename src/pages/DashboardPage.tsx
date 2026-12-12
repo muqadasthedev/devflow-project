@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { StatCard } from "@/components/ui/StatCard";
 import { Badge, projectStatusTone, priorityTone, labelize, testStatusTone } from "@/components/ui/Badge";
 import { Avatar, AvatarStack } from "@/components/ui/Avatar";
-import { ProgressBar, PageHeader } from "@/components/ui/primitives";
+import { ProgressBar } from "@/components/ui/primitives";
 import { formatDate, dueLabel, percent } from "@/lib/utils";
 import { TASK_STATUSES, statusColorMap } from "@/components/ui/statMeta";
 import type { TaskStatus, User } from "@/types";
@@ -95,18 +95,29 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Welcome back, ${me?.name.split(" ")[0]}`}
-        description={`You have ${myTasks} open task${myTasks === 1 ? "" : "s"} and ${openDefects} active defect${openDefects === 1 ? "" : "s"} across ${projects.length} projects.`}
-        actions={
+      <div className="bg-hero-gradient relative overflow-hidden rounded-2xl p-6 shadow-xl shadow-indigo-500/20 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">DevFlow Workspace</p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Welcome back, {me?.name.split(" ")[0]}
+            </h1>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-indigo-100/90">
+              You have <span className="font-semibold text-white">{myTasks} open task{myTasks === 1 ? "" : "s"}</span> and{" "}
+              <span className="font-semibold text-white">{openDefects} active defect{openDefects === 1 ? "" : "s"}</span> across{" "}
+              {projects.length} project{projects.length === 1 ? "" : "s"}.
+            </p>
+          </div>
           <Link
             to="/tasks"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-blue-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-indigo-700 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
           >
             <Rocket className="h-4 w-4" /> Open board
           </Link>
-        }
-      />
+        </div>
+      </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
