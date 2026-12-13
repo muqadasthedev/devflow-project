@@ -11,10 +11,10 @@ export default function App() {
     return (
       <div className="bg-page-gradient flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <span className="bg-brand-gradient flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-xl shadow-indigo-500/40">
+          <span className="bg-brand-gradient flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-xl shadow-teal-500/40">
             <Zap className="h-6 w-6" />
           </span>
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+          <Loader2 className="h-4 w-4 animate-spin text-teal-400" />
         </div>
       </div>
     );

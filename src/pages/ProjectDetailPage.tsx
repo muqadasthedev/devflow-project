@@ -41,7 +41,7 @@ export default function ProjectDetailPage() {
   const statusData = taskColumns.map((s) => ({
     name: labelize(s),
     value: projectTasks.filter((t) => t.status === s).length,
-    color: { todo: "#94a3b8", "in-progress": "#f59e0b", "in-review": "#8b5cf6", done: "#10b981" }[s],
+    color: { todo: "#94a3b8", "in-progress": "#f59e0b", "in-review": "#06b6d4", done: "#10b981" }[s],
   })).filter((d) => d.value > 0);
 
   return (

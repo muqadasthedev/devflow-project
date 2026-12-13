@@ -22,14 +22,14 @@ export function StatCard({
     deltaClass = numericDelta === 0 ? "text-slate-500" : good ? "text-emerald-600" : "text-red-600";
   }
   const iconBg: Record<string, string> = {
-    blue: "bg-stat-gradient-blue text-indigo-600",
+    blue: "bg-stat-gradient-blue text-teal-600",
     green: "bg-stat-gradient-green text-emerald-600",
     amber: "bg-stat-gradient-amber text-amber-600",
     red: "bg-stat-gradient-red text-rose-600",
     slate: "bg-stat-gradient-slate text-slate-600",
   };
   const accentBar: Record<string, string> = {
-    blue: "from-indigo-500 to-sky-400",
+    blue: "from-teal-500 to-sky-400",
     green: "from-emerald-500 to-teal-400",
     amber: "from-amber-500 to-orange-400",
     red: "from-rose-500 to-red-400",

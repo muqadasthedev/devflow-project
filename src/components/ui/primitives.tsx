@@ -39,11 +39,11 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-10 w-full rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-indigo-900/20",
+          "relative z-10 w-full rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-teal-900/20",
           width,
         )}
       >
-        <div className="flex items-start justify-between gap-4 rounded-t-2xl border-b border-indigo-100/80 bg-brand-gradient-soft px-5 py-4">
+        <div className="flex items-start justify-between gap-4 rounded-t-2xl border-b border-teal-100/80 bg-brand-gradient-soft px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
@@ -120,8 +120,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-200 bg-brand-gradient-soft px-6 py-12 text-center">
-      <div className="rounded-full bg-white p-3 text-indigo-500 shadow-sm ring-1 ring-indigo-100">{icon}</div>
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-teal-200 bg-brand-gradient-soft px-6 py-12 text-center">
+      <div className="rounded-full bg-white p-3 text-teal-500 shadow-sm ring-1 ring-teal-100">{icon}</div>
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <p className="max-w-sm text-xs text-slate-500">{message}</p>
       {action && <div className="mt-2">{action}</div>}
@@ -174,7 +174,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-start gap-3">
-        <span className="bg-brand-gradient mt-1 h-9 w-1.5 shrink-0 rounded-full shadow-sm shadow-indigo-500/40" />
+        <span className="bg-brand-gradient mt-1 h-9 w-1.5 shrink-0 rounded-full shadow-sm shadow-teal-500/40" />
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
           {description && <p className="mt-0.5 max-w-2xl text-sm text-slate-500">{description}</p>}
@@ -210,7 +210,7 @@ export function ProgressBar({ value, className }: { value: number; className?: s
     clamped >= 80
       ? "bg-gradient-to-r from-emerald-500 to-teal-400"
       : clamped >= 40
-        ? "bg-gradient-to-r from-indigo-500 to-sky-400"
+        ? "bg-gradient-to-r from-teal-500 to-sky-400"
         : "bg-gradient-to-r from-amber-500 to-orange-400";
   return (
     <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>

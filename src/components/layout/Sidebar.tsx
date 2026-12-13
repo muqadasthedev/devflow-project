@@ -33,7 +33,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
       collapsed && "justify-center px-2",
       isActive
-        ? "bg-gradient-to-r from-indigo-500/25 to-sky-500/10 text-white shadow-sm ring-1 ring-indigo-400/30"
+        ? "bg-gradient-to-r from-teal-500/25 to-sky-500/10 text-white shadow-sm ring-1 ring-teal-400/30"
         : "text-slate-400 hover:bg-white/5 hover:text-white",
     );
 
@@ -49,7 +49,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       )}
     >
       <div className={cn("flex h-14 items-center gap-2.5 border-b border-white/5 px-4", collapsed && "justify-center px-2")}>
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient text-white shadow-md shadow-indigo-500/40">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-gradient text-white shadow-md shadow-teal-500/40">
           <Zap className="h-4 w-4" />
         </span>
         {!collapsed && (
@@ -72,7 +72,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
         <div className="space-y-0.5">
           {!collapsed && (
-            <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider", qaActive ? "text-indigo-300" : "text-slate-500")}>
+            <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider", qaActive ? "text-teal-300" : "text-slate-500")}>
               Quality Assurance
             </p>
           )}

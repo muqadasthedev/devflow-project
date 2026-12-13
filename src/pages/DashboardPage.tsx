@@ -17,7 +17,7 @@ import type { TaskStatus, User } from "@/types";
 const STATUS_COLORS: Record<TaskStatus, string> = {
   todo: "#94a3b8",
   "in-progress": "#f59e0b",
-  "in-review": "#8b5cf6",
+  "in-review": "#06b6d4",
   done: "#10b981",
 };
 
@@ -95,16 +95,16 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-hero-gradient relative overflow-hidden rounded-2xl p-6 shadow-xl shadow-indigo-500/20 sm:p-8">
+      <div className="bg-hero-gradient relative overflow-hidden rounded-2xl p-6 shadow-xl shadow-teal-500/20 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">DevFlow Workspace</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-200">DevFlow Workspace</p>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Welcome back, {me?.name.split(" ")[0]}
             </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-indigo-100/90">
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-teal-100/90">
               You have <span className="font-semibold text-white">{myTasks} open task{myTasks === 1 ? "" : "s"}</span> and{" "}
               <span className="font-semibold text-white">{openDefects} active defect{openDefects === 1 ? "" : "s"}</span> across{" "}
               {projects.length} project{projects.length === 1 ? "" : "s"}.
@@ -112,7 +112,7 @@ export default function DashboardPage() {
           </div>
           <Link
             to="/tasks"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-indigo-700 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-teal-700 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
           >
             <Rocket className="h-4 w-4" /> Open board
           </Link>
@@ -146,7 +146,7 @@ export default function DashboardPage() {
                   <Tooltip formatter={(v) => [`${v}%`, "Progress"]} cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
                   <Bar dataKey="progress" radius={[4, 4, 0, 0]}>
                     {projectProgress.map((entry, i) => (
-                      <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#2563eb" : "#f59e0b"} />
+                      <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#0d9488" : "#f59e0b"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -193,7 +193,7 @@ export default function DashboardPage() {
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
                   <Tooltip cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
                   <Legend iconSize={8} formatter={(v) => <span className="text-xs text-slate-600">{v}</span>} />
-                  <Bar dataKey="Created" fill="#93c5fd" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Created" fill="#5eead4" radius={[3, 3, 0, 0]} />
                   <Bar dataKey="Completed" fill="#10b981" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

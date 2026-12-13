@@ -46,7 +46,7 @@ export const defaultSettings = {
   appearance: {
     density: "comfortable",
     sidebarCollapsed: false,
-    accentColor: "#2563eb",
+    accentColor: "#0d9488",
   } as AppearanceSettings,
   notifications: {
     taskAssignments: true,

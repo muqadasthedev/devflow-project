@@ -17,7 +17,7 @@ import type { Task, TaskStatus } from "@/types";
 const COLUMN_TONES: Record<TaskStatus, { header: string; dot: string }> = {
   todo: { header: "bg-slate-100 text-slate-600", dot: "bg-slate-400" },
   "in-progress": { header: "bg-amber-50 text-amber-700", dot: "bg-amber-500" },
-  "in-review": { header: "bg-violet-50 text-violet-700", dot: "bg-violet-500" },
+  "in-review": { header: "bg-cyan-50 text-cyan-700", dot: "bg-cyan-500" },
   done: { header: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500" },
 };
 

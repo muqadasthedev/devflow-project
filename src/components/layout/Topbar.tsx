@@ -33,7 +33,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-indigo-100/70 bg-white/70 px-4 backdrop-blur-md lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-teal-100/70 bg-white/70 px-4 backdrop-blur-md lg:px-6">
       <h2 className="hidden text-sm font-semibold text-slate-900 md:block">{title}</h2>
 
       <div className="relative ml-auto w-full max-w-xs lg:max-w-sm">
@@ -158,7 +158,7 @@ export function Topbar({
           onClick={() => togglePanel("user")}
           className="flex items-center gap-2 rounded-md p-1 pr-2 hover:bg-slate-100"
         >
-                  <Avatar name={profile?.full_name ?? me?.name ?? "User"} color={me?.avatarColor ?? "#4f46e5"} size="sm" />
+                  <Avatar name={profile?.full_name ?? me?.name ?? "User"} color={me?.avatarColor ?? "#0d9488"} size="sm" />
           <span className="hidden text-xs font-medium text-slate-700 lg:block">{me?.name}</span>
           <ChevronDown className="hidden h-3 w-3 text-slate-400 lg:block" />
         </button>

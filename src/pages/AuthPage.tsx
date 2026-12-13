@@ -47,7 +47,7 @@ export default function AuthPage() {
     <div className="bg-page-gradient flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-2.5">
-          <span className="bg-brand-gradient flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-lg shadow-indigo-500/40">
+          <span className="bg-brand-gradient flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-lg shadow-teal-500/40">
             <Zap className="h-5 w-5" />
           </span>
           <div className="leading-tight">
@@ -56,14 +56,14 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-6 shadow-2xl shadow-indigo-900/10 backdrop-blur-md sm:p-8">
+        <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-6 shadow-2xl shadow-teal-900/10 backdrop-blur-md sm:p-8">
           <div className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
             {(["signin", "signup"] as const).map((m) => (
               <button
                 key={m}
                 onClick={() => { setMode(m); setError(null); }}
                 className={`rounded-md py-2 text-xs font-semibold transition-all ${
-                  mode === m ? "bg-brand-gradient text-white shadow-md shadow-indigo-500/30" : "text-slate-500 hover:text-slate-700"
+                  mode === m ? "bg-brand-gradient text-white shadow-md shadow-teal-500/30" : "text-slate-500 hover:text-slate-700"
                 }`}
               >
                 {m === "signin" ? "Sign in" : "Create account"}
@@ -80,7 +80,7 @@ export default function AuthPage() {
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   placeholder="Alex Kim"
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
                 />
               </label>
             )}
@@ -92,7 +92,7 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="you@devflow.io"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
               />
             </label>
             <label className="block">
@@ -104,7 +104,7 @@ export default function AuthPage() {
                 required
                 minLength={6}
                 placeholder="At least 6 characters"
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
               />
             </label>
 
@@ -119,8 +119,8 @@ export default function AuthPage() {
                       onClick={() => setRole(r.value)}
                       className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-all ${
                         role === r.value
-                          ? "border-indigo-400 bg-brand-gradient-soft ring-1 ring-indigo-300"
-                          : "border-slate-200 hover:border-indigo-200 hover:bg-slate-50"
+                          ? "border-teal-400 bg-brand-gradient-soft ring-1 ring-teal-300"
+                          : "border-slate-200 hover:border-teal-200 hover:bg-slate-50"
                       }`}
                     >
                       <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${role === r.value ? "bg-brand-gradient text-white" : "bg-slate-100 text-slate-500"}`}>
@@ -143,7 +143,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={busy}
-              className="bg-brand-gradient inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition-all hover:brightness-110 disabled:opacity-60"
+              className="bg-brand-gradient inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white shadow-lg shadow-teal-500/30 transition-all hover:brightness-110 disabled:opacity-60"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signin" ? "Sign in" : "Create account"}
