@@ -1,5 +1,22 @@
-import { useEffect, useState } from "react";
-import { supabase, type Profile, type AppRole } from "@/lib/supabase";
+import { useSyncExternalStore } from "react";
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+} from "firebase/auth";
+import { FirebaseError } from "firebase/app";
+import { auth } from "@/lib/firebase";
+import { api, ApiError } from "@/lib/api";
+
+export type AppRole = "qa_engineer" | "developer" | "project_manager";
+
+export interface Profile {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: AppRole;
+}
 
 export interface AuthState {
   ready: boolean;
@@ -11,73 +28,101 @@ export interface AuthState {
   signOut: () => Promise<void>;
 }
 
-async function fetchProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, email, full_name, role")
-    .eq("id", userId)
-    .maybeSingle();
-  if (error || !data) return null;
-  return data as Profile;
+// One shared state, so every component that calls useAuth() sees the same user.
+let state: { ready: boolean; profile: Profile | null } = { ready: false, profile: null };
+const listeners = new Set<() => void>();
+let busy = false; // true while signIn/signUp is loading the profile itself
+
+function setState(profile: Profile | null) {
+  state = { ready: true, profile };
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+async function fetchProfile(): Promise<Profile> {
+  const user = await api<{ uid: string; email: string; full_name: string; role: AppRole }>("/api/users/me");
+  return { id: user.uid, email: user.email, full_name: user.full_name, role: user.role };
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (busy) return;
+  if (!user) return setState(null);
+  try {
+    setState(await fetchProfile());
+  } catch {
+    setState(null);
+  }
+});
+
+function message(error: unknown): string {
+  if (error instanceof FirebaseError) {
+    if (error.code === "auth/invalid-credential") return "Wrong email or password.";
+    if (error.code === "auth/email-already-in-use") return "This email already has an account.";
+    if (error.code === "auth/weak-password") return "Password must be at least 6 characters.";
+  }
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
+
+async function signIn(email: string, password: string): Promise<string | null> {
+  busy = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    setState(await fetchProfile());
+    return null;
+  } catch (error) {
+    await firebaseSignOut(auth);
+    if (error instanceof ApiError && error.status === 404) {
+      return "Your profile is missing. Use Create account with the same email and password.";
+    }
+    return message(error);
+  } finally {
+    busy = false;
+  }
+}
+
+async function signUp(email: string, password: string, fullName: string, role: AppRole): Promise<string | null> {
+  busy = true;
+  try {
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      // The account may exist without a profile (an earlier sign-up failed halfway).
+      if (!(error instanceof FirebaseError && error.code === "auth/email-already-in-use")) throw error;
+      await signInWithEmailAndPassword(auth, email, password).catch(() => {
+        throw error;
+      });
+    }
+
+    await api("/api/users/profile", {
+      method: "POST",
+      body: JSON.stringify({ full_name: fullName, role }),
+    });
+    setState(await fetchProfile());
+    return null;
+  } catch (error) {
+    await firebaseSignOut(auth);
+    if (error instanceof ApiError && error.status === 409) {
+      return "This email already has an account. Please sign in.";
+    }
+    return message(error);
+  } finally {
+    busy = false;
+  }
+}
+
+async function signOut() {
+  await firebaseSignOut(auth);
+  setState(null);
 }
 
 export function useAuth(): AuthState {
-  const [ready, setReady] = useState(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session?.user) setProfile(await fetchProfile(data.session.user.id));
-      setReady(true);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      (async () => {
-        if (session?.user) setProfile(await fetchProfile(session.user.id));
-        else setProfile(null);
-      })();
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  const signIn = async (email: string, password: string): Promise<string | null> => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return error.message;
-    const { data } = await supabase.auth.getSession();
-    if (data.session?.user) setProfile(await fetchProfile(data.session.user.id));
-    return null;
-  };
-
-  const signUp = async (
-    email: string,
-    password: string,
-    fullName: string,
-    role: AppRole,
-  ): Promise<string | null> => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) return error.message;
-    if (!data.user) return "Sign-up succeeded but no account was returned. Try signing in.";
-    const { error: insertError } = await supabase.from("profiles").insert({
-      id: data.user.id,
-      email,
-      full_name: fullName,
-      role,
-    });
-    if (insertError) return insertError.message;
-    setProfile({
-      id: data.user.id,
-      email,
-      full_name: fullName,
-      role,
-    });
-    return null;
-  };
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    setProfile(null);
-  };
-
+  const { ready, profile } = useSyncExternalStore(subscribe, () => state);
   return {
     ready,
     signedIn: !!profile,

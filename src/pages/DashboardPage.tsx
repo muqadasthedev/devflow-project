@@ -11,8 +11,7 @@ import {
 } from "recharts";
 import { useData } from "@/store/DataContext";
 import { useAuth } from "@/hooks/useAuth";
-import type { AppRole } from "@/lib/supabase";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
+import type { AppRole } from "@/hooks/useAuth";import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
 import { Badge, projectStatusTone, priorityTone, labelize, testStatusTone } from "@/components/ui/Badge";
 import { Avatar, AvatarStack } from "@/components/ui/Avatar";

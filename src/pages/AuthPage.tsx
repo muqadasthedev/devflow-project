@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Zap, ShieldCheck, Code2, FolderKanban, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import type { AppRole } from "@/lib/supabase";
-
+import type { AppRole } from "@/hooks/useAuth";
 const ROLE_OPTIONS: { value: AppRole; label: string; description: string; icon: React.ReactNode }[] = [
   {
     value: "qa_engineer",
