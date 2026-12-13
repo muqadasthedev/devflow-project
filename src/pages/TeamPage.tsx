@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/utils";
 import { ROLES } from "@/components/ui/statMeta";
 import type { User, Role } from "@/types";
 
-const AVATAR_COLORS = ["#0d9488", "#0891b2", "#059669", "#0f766e", "#d97706", "#dc2626", "#14b8a6", "#0e7490"];
+const AVATAR_COLORS = ["#2451d8", "#1e3eb0", "#3b6ff6", "#d4a017", "#b17d10", "#dc2626", "#608ffa", "#8d5c11"];
 
 const statusIcon = {
   online: <span className="flex h-2 w-2 rounded-full bg-emerald-500" />,

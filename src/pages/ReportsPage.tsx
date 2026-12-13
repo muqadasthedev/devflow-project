@@ -14,14 +14,14 @@ import { TASK_STATUSES, DEFECT_STATUSES } from "@/components/ui/statMeta";
 
 const TASK_STATUS_COLORS: Record<string, string> = {
   todo: "#94a3b8",
-  "in-progress": "#3b82f6",
-  "in-review": "#f59e0b",
+  "in-progress": "#d4a017",
+  "in-review": "#3b6ff6",
   done: "#10b981",
 };
 
 const DEFECT_STATUS_COLORS: Record<string, string> = {
   open: "#ef4444",
-  "in-progress": "#f59e0b",
+  "in-progress": "#d4a017",
   resolved: "#10b981",
   closed: "#64748b",
 };
@@ -147,8 +147,8 @@ export default function ReportsPage() {
                   <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
                   <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="done" name="Completed" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="inFlight" name="In flight" stackId="a" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="done" name="Completed" stackId="a" fill="#1e3eb0" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="inFlight" name="In flight" stackId="a" fill="#e9b633" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -224,7 +224,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full ${w.assigned > maxWorkload * 0.66 ? "bg-red-500" : w.assigned > maxWorkload * 0.33 ? "bg-amber-500" : "bg-emerald-500"}`}
+                    className={`h-full rounded-full ${w.assigned > maxWorkload * 0.66 ? "bg-red-500" : w.assigned > maxWorkload * 0.33 ? "bg-amber-500" : "bg-blue-500"}`}
                     style={{ width: `${Math.max((w.assigned / maxWorkload) * 100, 3)}%` }}
                   />
                 </div>

@@ -87,8 +87,8 @@ export default function QAOverviewPage() {
                 <AreaChart data={trend}>
                   <defs>
                     <linearGradient id="passGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.25} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#3b6ff6" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="#3b6ff6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
@@ -96,7 +96,7 @@ export default function QAOverviewPage() {
                   <YAxis yAxisId="rate" domain={[0, 100]} unit="%" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
                   <YAxis yAxisId="vol" orientation="right" allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#94a3b8" }} />
                   <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
-                  <Area yAxisId="rate" type="monotone" dataKey="Pass rate" stroke="#10b981" strokeWidth={2} fill="url(#passGrad)" connectNulls />
+                  <Area yAxisId="rate" type="monotone" dataKey="Pass rate" stroke="#2451d8" strokeWidth={2} fill="url(#passGrad)" connectNulls />
                   <Area yAxisId="vol" type="monotone" dataKey="Tests run" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" fill="transparent" connectNulls />
                 </AreaChart>
               </ResponsiveContainer>

@@ -23,8 +23,8 @@ import type { TaskStatus, User, TestCase } from "@/types";
 
 const STATUS_COLORS: Record<TaskStatus, string> = {
   todo: "#94a3b8",
-  "in-progress": "#f59e0b",
-  "in-review": "#06b6d4",
+  "in-progress": "#d4a017",
+  "in-review": "#3b6ff6",
   done: "#10b981",
 };
 
@@ -219,7 +219,7 @@ export default function DashboardPage() {
                     <Tooltip formatter={(v) => [`${v}%`, "Progress"]} cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
                     <Bar dataKey="progress" radius={[4, 4, 0, 0]}>
                       {projectProgress.map((entry, i) => (
-                        <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#0d9488" : "#f59e0b"} />
+                        <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#2451d8" : "#e9b633"} />
                       ))}
                     </Bar>
                   </BarChart>

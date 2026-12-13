@@ -8,35 +8,33 @@
 
 ## Brand personality & voice
 
-- Modern, vibrant, energetic; user repeatedly rejects timid/flat styling — wants bold, striking gradient visuals, and wants palette changes when colors disappoint.
+- Modern, vibrant, energetic; user repeatedly rejects timid/flat styling — wants bold, striking visuals, and asks for palette changes when colors disappoint. Latest ask: "attractive and classy."
 
 ## Visual design & UX direction
 
-- Current palette: emerald-teal-to-cyan with warm amber accents (user rejected the prior violet/indigo scheme).
-  - Buttons/highlights: deep emerald → cyan gradient with glow.
-  - Dashboard hero: rich green-to-teal banner with warm amber light accents, white headline, floating action button; hero greeting and primary CTA vary by role.
-  - Page background: soft mesh of emerald, cyan, amber glows.
-  - Sidebar: dark forest-green gradient with teal active states.
-  - PageHeader: gradient accent bar + gradient page titles.
-  - Stat cards: gradient accent strips + tinted icon tiles; frosted-glass cards/top bar/modals.
-  - Charts/badges: teal for in-review, cyan accents, emerald for pass rates; avatars in teal family.
+- Current palette: "midnight luxe" — deep sapphire/navy blues with warm gold accents; explicitly no purple (user asked for classy, non-purple).
+  - Sidebar: midnight-navy gradient; buttons/links rich sapphire.
+  - Page background: soft blend of sapphire and gold glows.
+  - Dashboard hero: midnight-blue banner with golden light accents; page titles fade sapphire → gold; blue-to-gold scrollbar sheen.
+  - Charts: sapphire/gold/emerald tones for progress bars, pass-rate trends, pie charts; avatars in blue-and-gold family.
+  - Implementation: Tailwind `teal` scale remapped to a sapphire ramp so existing classes re-theme automatically; status hexes updated in dashboard and reports.
 - Icons via lucide-react (logos included); no extra UI/icon packages unless requested.
+- Frosted-glass cards/top bar/modals; PageHeader with gradient accent bar + gradient titles; stat cards with gradient accent strips + tinted icon tiles (carried over, now in new palette).
 
 ## Decisions, constraints & rationale
 
-- Stack: Vite + React, Tailwind CSS, JSX, React hooks; `@/` path alias for imports (per `.bolt/prompt`).
-- Theming centralized in design-system/theme files + shared components (sidebar, top bar, primitives, PageHeader, hero), so palette changes propagate app-wide from few edits.
+- Stack: Vite + React, Tailwind CSS, JSX, React hooks; `@/` path alias (per `.bolt/prompt`).
+- Theming centralized in design-system/theme files + shared components (sidebar, top bar, primitives, PageHeader, hero), so palette changes propagate app-wide from few edits; teal-scale remapping leverages this.
 - Dashboard is role-adaptive (per signed-in role):
-  - QA engineer: stats for assigned test cases (ready-to-run, failures, blocked, defects to verify, pass rate), horizontal bar chart of test queue, "My test queue" list (failing first), quick actions (execute tests, start run, report defect).
+  - QA engineer: stats for assigned test cases (ready-to-run, failures, blocked, defects to verify, pass rate), horizontal bar chart of test queue, "My test queue" list (failing first), quick actions.
   - Developer: stats for their tasks (open, overdue, in-review, completed) plus assigned defects, combined "My work queue" (tasks + defects, urgent first), quick actions to task board and defects.
-  - Project manager: stats for owned/active projects, open tasks, team-wide overdue work, active defects; "Projects I own" panel with progress bars, "Delivery risks" panel (overdue tasks, critical/high defects), team workload grid.
-- Hero greeting + main button are role-specific; shared sections (recent projects, upcoming deadlines, recent test activity) render only where relevant to the role.
-- Palette history: violet/indigo (rejected) → bolder violet/cyan mesh pass → emerald-teal-cyan with amber accents (current).
+  - Project manager: stats for owned/active projects, open tasks, team-wide overdue work, active defects; "Projects I own" panel, "Delivery risks" panel, team workload grid.
+- Hero greeting + primary CTA are role-specific; shared sections render only where relevant to the role.
+- Palette history: violet/indigo (rejected) → bolder violet/cyan (rejected) → emerald-teal-cyan with amber (superseded) → navy-sapphire + gold (current).
 
 ## Open questions & assumptions
 
-- Whether the emerald-teal palette satisfies the user is unconfirmed; further color iterations possible.
-- Dashboard demo data isn't yet tied to the signed-in account — task/test assignments come from sample data, so "my" stats reflect the demo user; connecting assignments to the signed-in profile is the offered next step.
+- Whether the navy/gold palette satisfies the user is unconfirmed; offered to tune further page-by-page.
+- Dashboard demo data isn't tied to the signed-in account — "my" stats reflect the demo user; connecting assignments to the signed-in profile is the offered next step.
 - Dark/light mode behavior with the gradient theme not yet addressed.
-- Exact gradient shades not pinned; may need tuning.
 - Auth flow (role selection, account creation) works in principle but hasn't been user-verified end-to-end.

@@ -5,7 +5,7 @@
 body {
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background: #eef7f4;
+  background: #eef1fa;
 }
 
 /* thin scrollbars */
@@ -14,56 +14,56 @@ body {
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #34d399, #06b6d4);
+  background: linear-gradient(180deg, #3b6ff6, #d4a017);
   border-radius: 4px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* vibrant mesh page background — emerald / cyan / amber glows */
+/* vibrant mesh page background — sapphire / gold glows */
 .bg-page-gradient {
   background:
-    radial-gradient(900px 480px at 90% -10%, rgba(16, 185, 129, 0.20), transparent 60%),
-    radial-gradient(800px 420px at -5% 5%, rgba(6, 182, 212, 0.20), transparent 55%),
-    radial-gradient(700px 500px at 50% 110%, rgba(245, 158, 11, 0.12), transparent 60%),
-    linear-gradient(180deg, #f2fbf7 0%, #e9f5f1 100%);
+    radial-gradient(900px 480px at 90% -10%, rgba(59, 111, 246, 0.16), transparent 60%),
+    radial-gradient(800px 420px at -5% 5%, rgba(28, 48, 112, 0.14), transparent 55%),
+    radial-gradient(700px 500px at 50% 110%, rgba(212, 160, 23, 0.14), transparent 60%),
+    linear-gradient(180deg, #f4f6fd 0%, #eaedf8 100%);
 }
 
 .bg-sidebar-gradient {
   background:
-    radial-gradient(500px 300px at 0% 0%, rgba(16, 185, 129, 0.35), transparent 60%),
-    radial-gradient(400px 300px at 100% 100%, rgba(6, 182, 212, 0.28), transparent 55%),
-    linear-gradient(180deg, #05231c 0%, #0a352c 55%, #07302a 100%);
+    radial-gradient(500px 300px at 0% 0%, rgba(59, 111, 246, 0.35), transparent 60%),
+    radial-gradient(400px 300px at 100% 100%, rgba(212, 160, 23, 0.22), transparent 55%),
+    linear-gradient(180deg, #050d24 0%, #0a1738 55%, #081228 100%);
 }
 
 .bg-brand-gradient {
-  background: linear-gradient(120deg, #047857 0%, #0d9488 35%, #0891b2 65%, #06b6d4 100%);
+  background: linear-gradient(120deg, #16307c 0%, #1e3eb0 30%, #2451d8 55%, #3b6ff6 80%, #5f8ffa 100%);
 }
 
 .bg-hero-gradient {
   background:
-    radial-gradient(600px 240px at 85% 0%, rgba(34, 211, 238, 0.35), transparent 60%),
-    radial-gradient(500px 260px at 15% 100%, rgba(251, 191, 36, 0.22), transparent 55%),
-    linear-gradient(120deg, #064e3b 0%, #047857 45%, #0e7490 100%);
+    radial-gradient(600px 240px at 85% 0%, rgba(96, 143, 250, 0.40), transparent 60%),
+    radial-gradient(500px 260px at 15% 100%, rgba(233, 182, 51, 0.28), transparent 55%),
+    linear-gradient(120deg, #071230 0%, #0e2160 45%, #1c3070 100%);
 }
 
 .bg-brand-gradient-soft {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.08));
+  background: linear-gradient(135deg, rgba(59, 111, 246, 0.08), rgba(212, 160, 23, 0.08));
 }
 
 .text-brand-gradient {
-  background: linear-gradient(90deg, #047857, #0d9488 40%, #06b6d4);
+  background: linear-gradient(90deg, #1e3eb0, #2451d8 40%, #d4a017);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-stat-gradient-blue {
-  background: linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%);
+  background: linear-gradient(135deg, #eef4ff 0%, #dbe7fe 100%);
 }
 .bg-stat-gradient-green {
-  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  background: linear-gradient(135deg, #fdfaeb 0%, #faf0c8 100%);
 }
 .bg-stat-gradient-amber {
   background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
@@ -80,6 +80,6 @@ body {
 }
 .card-hover:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -14px rgba(13, 148, 136, 0.35);
-  border-color: #99f6e4;
+  box-shadow: 0 18px 40px -14px rgba(30, 62, 176, 0.35);
+  border-color: #bfd3fe;
 }

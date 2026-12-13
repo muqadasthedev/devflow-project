@@ -158,7 +158,7 @@ export function Topbar({
           onClick={() => togglePanel("user")}
           className="flex items-center gap-2 rounded-md p-1 pr-2 hover:bg-slate-100"
         >
-                  <Avatar name={profile?.full_name ?? me?.name ?? "User"} color={me?.avatarColor ?? "#0d9488"} size="sm" />
+                  <Avatar name={profile?.full_name ?? me?.name ?? "User"} color={me?.avatarColor ?? "#2451d8"} size="sm" />
           <span className="hidden text-xs font-medium text-slate-700 lg:block">{me?.name}</span>
           <ChevronDown className="hidden h-3 w-3 text-slate-400 lg:block" />
         </button>

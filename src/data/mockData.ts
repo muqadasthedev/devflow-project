@@ -14,14 +14,14 @@ export const daysAgo = (n: number) => new Date(now - n * day).toISOString().slic
 export const daysAhead = (n: number) => new Date(now + n * day).toISOString().slice(0, 10);
 
 export const seedUsers: User[] = [
-  { id: "u-1", name: "Sarah Mitchell", email: "sarah.mitchell@devflow.io", role: "admin", title: "Engineering Director", avatarColor: "#2563eb", activityStatus: "online", projectIds: ["p-1", "p-2", "p-3"], joinedDate: daysAgo(720) },
-  { id: "u-2", name: "James Carter", email: "james.carter@devflow.io", role: "project-manager", title: "Senior Project Manager", avatarColor: "#0891b2", activityStatus: "online", projectIds: ["p-1", "p-2"], joinedDate: daysAgo(650) },
-  { id: "u-3", name: "Priya Sharma", email: "priya.sharma@devflow.io", role: "developer", title: "Frontend Engineer", avatarColor: "#7c3aed", activityStatus: "away", projectIds: ["p-1", "p-3"], joinedDate: daysAgo(540) },
-  { id: "u-4", name: "Marcus Lee", email: "marcus.lee@devflow.io", role: "developer", title: "Backend Engineer", avatarColor: "#059669", activityStatus: "online", projectIds: ["p-2", "p-3"], joinedDate: daysAgo(480) },
-  { id: "u-5", name: "Elena Rodriguez", email: "elena.rodriguez@devflow.io", role: "qa-engineer", title: "QA Lead", avatarColor: "#d97706", activityStatus: "online", projectIds: ["p-1", "p-2", "p-3"], joinedDate: daysAgo(430) },
+  { id: "u-1", name: "Sarah Mitchell", email: "sarah.mitchell@devflow.io", role: "admin", title: "Engineering Director", avatarColor: "#2451d8", activityStatus: "online", projectIds: ["p-1", "p-2", "p-3"], joinedDate: daysAgo(720) },
+  { id: "u-2", name: "James Carter", email: "james.carter@devflow.io", role: "project-manager", title: "Senior Project Manager", avatarColor: "#1e3eb0", activityStatus: "online", projectIds: ["p-1", "p-2"], joinedDate: daysAgo(650) },
+  { id: "u-3", name: "Priya Sharma", email: "priya.sharma@devflow.io", role: "developer", title: "Frontend Engineer", avatarColor: "#e9b633", activityStatus: "away", projectIds: ["p-1", "p-3"], joinedDate: daysAgo(540) },
+  { id: "u-4", name: "Marcus Lee", email: "marcus.lee@devflow.io", role: "developer", title: "Backend Engineer", avatarColor: "#3b6ff6", activityStatus: "online", projectIds: ["p-2", "p-3"], joinedDate: daysAgo(480) },
+  { id: "u-5", name: "Elena Rodriguez", email: "elena.rodriguez@devflow.io", role: "qa-engineer", title: "QA Lead", avatarColor: "#d4a017", activityStatus: "online", projectIds: ["p-1", "p-2", "p-3"], joinedDate: daysAgo(430) },
   { id: "u-6", name: "Tom Becker", email: "tom.becker@devflow.io", role: "qa-engineer", title: "QA Engineer", avatarColor: "#dc2626", activityStatus: "offline", projectIds: ["p-1", "p-2"], joinedDate: daysAgo(310) },
-  { id: "u-7", name: "Aisha Okafor", email: "aisha.okafor@devflow.io", role: "developer", title: "Full-stack Engineer", avatarColor: "#0d9488", activityStatus: "away", projectIds: ["p-2", "p-3"], joinedDate: daysAgo(260) },
-  { id: "u-8", name: "Daniel Novak", email: "daniel.novak@devflow.io", role: "viewer", title: "Product Analyst", avatarColor: "#4f46e5", activityStatus: "offline", projectIds: ["p-1"], joinedDate: daysAgo(120) },
+  { id: "u-7", name: "Aisha Okafor", email: "aisha.okafor@devflow.io", role: "developer", title: "Full-stack Engineer", avatarColor: "#608ffa", activityStatus: "away", projectIds: ["p-2", "p-3"], joinedDate: daysAgo(260) },
+  { id: "u-8", name: "Daniel Novak", email: "daniel.novak@devflow.io", role: "viewer", title: "Product Analyst", avatarColor: "#1c3070", activityStatus: "offline", projectIds: ["p-1"], joinedDate: daysAgo(120) },
 ];
 
 export const seedProjects: Project[] = [
