@@ -1,10 +1,17 @@
 import { Link } from "react-router-dom";
-import { FolderKanban, SquareCheck as CheckSquare, Bug, ShieldCheck, Rocket, ArrowRight, TriangleAlert as AlertTriangle, CalendarClock, FlaskConical, Activity } from "lucide-react";
+import {
+  FolderKanban, SquareCheck as CheckSquare, Bug, ShieldCheck, ArrowRight,
+  TriangleAlert as AlertTriangle, CalendarClock, FlaskConical, Activity,
+  CirclePlay as PlayCircle, Users, ListChecks, ClipboardList, CircleCheck as CheckCircle2,
+  Timer,
+} from "lucide-react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { useData } from "@/store/DataContext";
+import { useAuth } from "@/hooks/useAuth";
+import type { AppRole } from "@/lib/supabase";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { StatCard } from "@/components/ui/StatCard";
 import { Badge, projectStatusTone, priorityTone, labelize, testStatusTone } from "@/components/ui/Badge";
@@ -12,7 +19,7 @@ import { Avatar, AvatarStack } from "@/components/ui/Avatar";
 import { ProgressBar } from "@/components/ui/primitives";
 import { formatDate, dueLabel, percent } from "@/lib/utils";
 import { TASK_STATUSES, statusColorMap } from "@/components/ui/statMeta";
-import type { TaskStatus, User } from "@/types";
+import type { TaskStatus, User, TestCase } from "@/types";
 
 const STATUS_COLORS: Record<TaskStatus, string> = {
   todo: "#94a3b8",
@@ -21,9 +28,26 @@ const STATUS_COLORS: Record<TaskStatus, string> = {
   done: "#10b981",
 };
 
+const ROLE_COPY: Record<AppRole, { eyebrow: string; blurb: (n: { tasks: number; defects: number; projects: number }) => string }> = {
+  qa_engineer: {
+    eyebrow: "QA Workspace",
+    blurb: (n) => `You have ${n.tasks} open test task${n.tasks === 1 ? "" : "s"} and ${n.defects} defect${n.defects === 1 ? "" : "s"} waiting on verification across ${n.projects} project${n.projects === 1 ? "" : "s"}.`,
+  },
+  developer: {
+    eyebrow: "Dev Workspace",
+    blurb: (n) => `You have ${n.tasks} open task${n.tasks === 1 ? "" : "s"} assigned to you across ${n.projects} project${n.projects === 1 ? "" : "s"}.`,
+  },
+  project_manager: {
+    eyebrow: "Delivery Workspace",
+    blurb: (n) => `You are tracking ${n.projects} project${n.projects === 1 ? "" : "s"} with ${n.tasks} open task${n.tasks === 1 ? "" : "s"} and ${n.defects} active defect${n.defects === 1 ? "" : "s"}.`,
+  },
+};
+
 export default function DashboardPage() {
   const { projects, tasks, defects, testCases, users, settings, currentUserId } = useData();
+  const { role } = useAuth();
   const me = users.find((u) => u.id === currentUserId);
+  const appRole: AppRole = (role ?? "developer") as AppRole;
 
   const activeProjects = projects.filter((p) => p.status === "active").length;
   const completedTasks = tasks.filter((t) => t.status === "done").length;
@@ -36,11 +60,7 @@ export default function DashboardPage() {
   const projectProgress = projects.map((p) => {
     const pt = tasks.filter((t) => t.projectId === p.id);
     const done = pt.filter((t) => t.status === "done").length;
-    return {
-      name: p.key,
-      progress: percent(done, pt.length),
-      tasks: pt.length,
-    };
+    return { name: p.key, progress: percent(done, pt.length), tasks: pt.length };
   });
 
   const taskDist = TASK_STATUSES.map((s) => ({
@@ -49,28 +69,7 @@ export default function DashboardPage() {
     key: s,
   })).filter((d) => d.value > 0);
 
-  const weekDays = 7;
-  const weekly = Array.from({ length: weekDays }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (weekDays - 1 - i));
-    const iso = d.toISOString().slice(0, 10);
-    const created = tasks.filter((t) => t.createdAt === iso).length;
-    const done = tasks.filter((t) => t.status === "done" && t.dueDate === iso).length;
-    return {
-      day: d.toLocaleDateString("en-US", { weekday: "short" }),
-      Created: created,
-      Completed: done,
-    };
-  });
-
-  const qaResult = ["passed", "failed", "blocked", "not-run"].map((s) => ({
-    name: labelize(s),
-    value: testCases.filter((tc) => tc.status === s).length,
-  })).filter((d) => d.value > 0);
-
-  const recentProjects = [...projects]
-    .sort((a, b) => b.startDate.localeCompare(a.startDate))
-    .slice(0, 4);
+  const recentProjects = [...projects].sort((a, b) => b.startDate.localeCompare(a.startDate)).slice(0, 4);
 
   const upcomingDeadlines = [...tasks]
     .filter((t) => t.status !== "done")
@@ -92,255 +91,480 @@ export default function DashboardPage() {
     .slice(0, 6);
 
   const myTasks = tasks.filter((t) => t.assigneeId === currentUserId && t.status !== "done").length;
+  const overdueMine = tasks.filter(
+    (t) => t.assigneeId === currentUserId && t.status !== "done" && t.dueDate < new Date().toISOString().slice(0, 10),
+  ).length;
+  const myCompleted = tasks.filter((t) => t.assigneeId === currentUserId && t.status === "done").length;
+  const inReviewMine = tasks.filter((t) => t.assigneeId === currentUserId && t.status === "in-review").length;
+  const myTests = testCases.filter((tc) => tc.assigneeId === currentUserId);
+  const myTestsNotRun = myTests.filter((tc) => tc.status === "not-run").length;
+  const myFailed = myTests.filter((tc) => tc.status === "failed").length;
+  const myBlocked = myTests.filter((tc) => tc.status === "blocked").length;
+  const myDefects = defects.filter((d) => d.assigneeId === currentUserId);
+  const myOpenDefects = myDefects.filter((d) => d.status === "open" || d.status === "in-progress").length;
+  const defectsToVerify = defects.filter((d) => d.status === "resolved").length;
+  const managedProjects = projects.filter((p) => p.ownerId === currentUserId);
+  const teamOverdue = tasks.filter(
+    (t) => t.status !== "done" && t.dueDate < new Date().toISOString().slice(0, 10),
+  ).length;
+
+  const copy = ROLE_COPY[appRole];
+
+  const quickActions: { to: string; label: string; icon: React.ReactNode }[] = {
+    qa_engineer: [
+      { to: "/test-cases", label: "Execute tests", icon: <PlayCircle className="h-4 w-4" /> },
+      { to: "/test-runs", label: "New test run", icon: <ClipboardList className="h-4 w-4" /> },
+      { to: "/defects", label: "Report defect", icon: <Bug className="h-4 w-4" /> },
+    ],
+    developer: [
+      { to: "/tasks", label: "My tasks", icon: <CheckSquare className="h-4 w-4" /> },
+      { to: "/defects", label: "My defects", icon: <Bug className="h-4 w-4" /> },
+      { to: "/projects", label: "Projects", icon: <FolderKanban className="h-4 w-4" /> },
+    ],
+    project_manager: [
+      { to: "/projects", label: "New project", icon: <FolderKanban className="h-4 w-4" /> },
+      { to: "/team", label: "Manage team", icon: <Users className="h-4 w-4" /> },
+      { to: "/reports", label: "View reports", icon: <Activity className="h-4 w-4" /> },
+    ],
+  }[appRole];
 
   return (
     <div className="space-y-6">
+      {/* Hero — copy and CTA adapt to role */}
       <div className="bg-hero-gradient relative overflow-hidden rounded-2xl p-6 shadow-xl shadow-teal-500/20 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-400/20 blur-3xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-teal-200">DevFlow Workspace</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-teal-200">{copy.eyebrow}</p>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Welcome back, {me?.name.split(" ")[0]}
             </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-teal-100/90">
-              You have <span className="font-semibold text-white">{myTasks} open task{myTasks === 1 ? "" : "s"}</span> and{" "}
-              <span className="font-semibold text-white">{openDefects} active defect{openDefects === 1 ? "" : "s"}</span> across{" "}
-              {projects.length} project{projects.length === 1 ? "" : "s"}.
-            </p>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-teal-100/90">{copy.blurb({ tasks: myTasks, defects: openDefects, projects: projects.length })}</p>
           </div>
-          <Link
-            to="/tasks"
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-teal-700 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
-          >
-            <Rocket className="h-4 w-4" /> Open board
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {quickActions.slice(0, 1).map((a) => (
+              <Link
+                key={a.to}
+                to={a.to}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-teal-700 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl"
+              >
+                {a.icon} {a.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <StatCard label="Total Projects" value={projects.length} icon={<FolderKanban className="h-5 w-5" />} tone="blue" delta="+1" />
-        <StatCard label="Active Projects" value={activeProjects} icon={<Activity className="h-5 w-5" />} tone="green" />
-        <StatCard label="Total Tasks" value={tasks.length} icon={<CheckSquare className="h-5 w-5" />} tone="amber" delta="+4" />
-        <StatCard label="Completed Tasks" value={completedTasks} icon={<CheckSquare className="h-5 w-5" />} tone="green" delta="+6" />
-        <StatCard label="Open Defects" value={openDefects} icon={<Bug className="h-5 w-5" />} tone="red" delta="-2" invertDelta />
-        <StatCard label="QA Pass Rate" value={`${passRate}%`} icon={<ShieldCheck className="h-5 w-5" />} tone="blue" delta="+3" />
+      {/* Quick actions strip */}
+      <div className="flex flex-wrap gap-2">
+        {quickActions.map((a) => (
+          <Link
+            key={a.to}
+            to={a.to}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-teal-200/70 bg-white/80 px-3.5 text-xs font-semibold text-teal-700 shadow-sm backdrop-blur transition-all hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+          >
+            {a.icon} {a.label}
+          </Link>
+        ))}
       </div>
 
-      {/* Charts row */}
+      {/* Role-specific stat cards */}
+      {appRole === "qa_engineer" && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
+          <StatCard label="My Test Cases" value={myTests.length} icon={<FlaskConical className="h-5 w-5" />} tone="blue" />
+          <StatCard label="Ready to Run" value={myTestsNotRun} icon={<PlayCircle className="h-5 w-5" />} tone="amber" />
+          <StatCard label="My Failures" value={myFailed} icon={<Bug className="h-5 w-5" />} tone="red" />
+          <StatCard label="Blocked" value={myBlocked} icon={<Timer className="h-5 w-5" />} tone="amber" />
+          <StatCard label="To Verify" value={defectsToVerify} icon={<ShieldCheck className="h-5 w-5" />} tone="green" />
+          <StatCard label="Overall Pass Rate" value={executed.length ? `${passRate}%` : "—"} icon={<Activity className="h-5 w-5" />} tone="blue" />
+        </div>
+      )}
+      {appRole === "developer" && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
+          <StatCard label="My Open Tasks" value={myTasks} icon={<CheckSquare className="h-5 w-5" />} tone="blue" />
+          <StatCard label="Overdue (Mine)" value={overdueMine} icon={<AlertTriangle className="h-5 w-5" />} tone="red" />
+          <StatCard label="In Review" value={inReviewMine} icon={<ClipboardList className="h-5 w-5" />} tone="amber" />
+          <StatCard label="Completed by Me" value={myCompleted} icon={<CheckCircle2 className="h-5 w-5" />} tone="green" />
+          <StatCard label="Defects on Me" value={myOpenDefects} icon={<Bug className="h-5 w-5" />} tone="red" />
+          <StatCard label="Team Pass Rate" value={executed.length ? `${passRate}%` : "—"} icon={<ShieldCheck className="h-5 w-5" />} tone="blue" />
+        </div>
+      )}
+      {appRole === "project_manager" && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
+          <StatCard label="Projects I Own" value={managedProjects.length} icon={<FolderKanban className="h-5 w-5" />} tone="blue" />
+          <StatCard label="Active Projects" value={activeProjects} icon={<Activity className="h-5 w-5" />} tone="green" />
+          <StatCard label="Open Tasks" value={tasks.length - completedTasks} icon={<ListChecks className="h-5 w-5" />} tone="amber" />
+          <StatCard label="Team Overdue" value={teamOverdue} icon={<AlertTriangle className="h-5 w-5" />} tone="red" />
+          <StatCard label="Active Defects" value={openDefects} icon={<Bug className="h-5 w-5" />} tone="red" />
+          <StatCard label="QA Pass Rate" value={executed.length ? `${passRate}%` : "—"} icon={<ShieldCheck className="h-5 w-5" />} tone="blue" />
+        </div>
+      )}
+
+      {/* Charts row — developer sees throughput, QA sees results, PM sees both */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader>
-            <CardTitle>Project progress</CardTitle>
-            <CardDescription>Share of tasks completed per project</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={projectProgress} barSize={36}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
-                  <YAxis unit="%" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} domain={[0, 100]} />
-                  <Tooltip formatter={(v) => [`${v}%`, "Progress"]} cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
-                  <Bar dataKey="progress" radius={[4, 4, 0, 0]}>
-                    {projectProgress.map((entry, i) => (
-                      <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#0d9488" : "#f59e0b"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+        {(appRole === "developer" || appRole === "project_manager") && (
+          <Card className={appRole === "project_manager" ? "xl:col-span-2" : ""}>
+            <CardHeader>
+              <CardTitle>Project progress</CardTitle>
+              <CardDescription>Share of tasks completed per project</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={projectProgress} barSize={36}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
+                    <YAxis unit="%" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} domain={[0, 100]} />
+                    <Tooltip formatter={(v) => [`${v}%`, "Progress"]} cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
+                    <Bar dataKey="progress" radius={[4, 4, 0, 0]}>
+                      {projectProgress.map((entry, i) => (
+                        <Cell key={i} fill={entry.progress >= 80 ? "#10b981" : entry.progress >= 40 ? "#0d9488" : "#f59e0b"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Task distribution</CardTitle>
-            <CardDescription>By status</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={taskDist} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
-                    {taskDist.map((d) => (
-                      <Cell key={d.key} fill={STATUS_COLORS[d.key]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
-                  <Legend iconSize={8} formatter={(v) => <span className="text-xs text-slate-600">{v}</span>} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+        {appRole === "qa_engineer" ? (
+          <Card className="xl:col-span-2">
+            <CardHeader>
+              <CardTitle>My test queue by status</CardTitle>
+              <CardDescription>Where your assigned test cases stand right now</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={[
+                      { name: "Passed", value: passed },
+                      { name: "Failed", value: myFailed },
+                      { name: "Blocked", value: myBlocked },
+                      { name: "Not run", value: myTestsNotRun },
+                    ].filter((d) => d.value > 0)}
+                    layout="vertical"
+                    barSize={18}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                    <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
+                    <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} width={70} />
+                    <Tooltip cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                      {["passed", "failed", "blocked", "not-run"].map((key) => (
+                        <Cell key={key} fill={statusColorMap[key] ?? "#94a3b8"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Task distribution</CardTitle>
+              <CardDescription>By status</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={taskDist} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
+                      {taskDist.map((d) => (
+                        <Cell key={d.key} fill={STATUS_COLORS[d.key]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
+                    <Legend iconSize={8} formatter={(v) => <span className="text-xs text-slate-600">{v}</span>} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Weekly task completion</CardTitle>
-            <CardDescription>Created vs completed over the last 7 days</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weekly} barSize={14}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
-                  <Tooltip cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
-                  <Legend iconSize={8} formatter={(v) => <span className="text-xs text-slate-600">{v}</span>} />
-                  <Bar dataKey="Created" fill="#5eead4" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Completed" fill="#10b981" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>QA test execution results</CardTitle>
-            <CardDescription>Current status of all test cases</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={qaResult} layout="vertical" barSize={18}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                  <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} />
-                  <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} fontSize={11} tick={{ fill: "#64748b" }} width={70} />
-                  <Tooltip cursor={{ fill: "#f1f5f9" }} contentStyle={{ borderRadius: 8, fontSize: 12, border: "1px solid #e2e8f0" }} />
-                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                    {qaResult.map((d) => (
-                      <Cell key={d.name} fill={statusColorMap[d.name.toLowerCase()] ?? "#94a3b8"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bottom sections */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      {/* Role-specific work lists */}
+      {appRole === "qa_engineer" && (
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <div>
-              <CardTitle>Recent projects</CardTitle>
-              <CardDescription>Latest workspaces</CardDescription>
+              <CardTitle>My test queue</CardTitle>
+              <CardDescription>Test cases assigned to you, prioritized by status</CardDescription>
             </div>
-            <Link to="/projects" className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700">
-              View all <ArrowRight className="h-3 w-3" />
+            <Link to="/test-cases" className="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+              All test cases <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {recentProjects.map((p) => {
-              const pt = tasks.filter((t) => t.projectId === p.id);
-              const done = pt.filter((t) => t.status === "done").length;
-              const members = p.memberIds.map((id) => users.find((u) => u.id === id)).filter(Boolean) as User[];
-              return (
-                <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-lg border border-slate-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/30">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
-                    <Badge tone={projectStatusTone[p.status]}>{labelize(p.status)}</Badge>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between">
-                    <ProgressBar value={percent(done, pt.length)} className="w-28" />
-                    <span className="text-[11px] text-slate-500">{percent(done, pt.length)}%</span>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between">
-                    <AvatarStack members={members} />
-                    <span className="text-[11px] text-slate-400">Due {formatDate(p.deadline)}</span>
-                  </div>
-                </Link>
-              );
-            })}
+          <CardContent className="space-y-2.5">
+            {myTests
+              .slice()
+              .sort((a, b) => (a.status === "failed" ? -1 : b.status === "failed" ? 1 : (b.lastExecutedAt ?? "").localeCompare(a.lastExecutedAt ?? "")))
+              .slice(0, 6)
+              .map((tc) => (
+                <TestQueueRow key={tc.id} tc={tc} />
+              ))}
+            {myTests.length === 0 && <p className="py-4 text-center text-xs text-slate-400">No test cases assigned to you yet</p>}
           </CardContent>
         </Card>
+      )}
 
+      {appRole === "developer" && (
         <Card>
-          <CardHeader>
-            <CardTitle>Upcoming deadlines</CardTitle>
-            <CardDescription>Open tasks due soonest</CardDescription>
+          <CardHeader className="flex-row items-center justify-between">
+            <div>
+              <CardTitle>My work queue</CardTitle>
+              <CardDescription>Tasks and defects assigned to you, most urgent first</CardDescription>
+            </div>
+            <Link to="/tasks" className="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+              Open board <ArrowRight className="h-3 w-3" />
+            </Link>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {upcomingDeadlines.map((t) => {
-              const overdue = t.dueDate < new Date().toISOString().slice(0, 10);
-              return (
-                <div key={t.id} className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5">
-                  <span className={`rounded-md p-1.5 ${overdue ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-500"}`}>
-                    {overdue ? <AlertTriangle className="h-3.5 w-3.5" /> : <CalendarClock className="h-3.5 w-3.5" />}
+            {[
+              ...tasks.filter((t) => t.assigneeId === currentUserId && t.status !== "done").map((t) => ({ kind: "task" as const, id: t.id, title: t.title, meta: dueLabel(t.dueDate), overdue: t.dueDate < new Date().toISOString().slice(0, 10), badge: labelize(t.priority), tone: priorityTone[t.priority] })),
+              ...myDefects.filter((d) => d.status !== "closed" && d.status !== "resolved").map((d) => ({ kind: "defect" as const, id: d.id, title: d.title, meta: labelize(d.severity), overdue: d.severity === "critical", badge: labelize(d.status), tone: d.severity === "critical" ? ("red" as const) : ("amber" as const) })),
+            ]
+              .slice(0, 6)
+              .map((item) => (
+                <div key={`${item.kind}-${item.id}`} className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5">
+                  <span className={`rounded-md p-1.5 ${item.kind === "defect" ? "bg-red-50 text-red-600" : "bg-teal-50 text-teal-600"}`}>
+                    {item.kind === "defect" ? <Bug className="h-3.5 w-3.5" /> : <CheckSquare className="h-3.5 w-3.5" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-slate-900">{t.title}</p>
-                    <p className="text-[11px] text-slate-500">{dueLabel(t.dueDate)}</p>
+                    <p className="truncate text-xs font-medium text-slate-900">{item.title}</p>
+                    <p className="text-[11px] text-slate-500">{item.kind === "task" ? `Task · ${item.meta}` : `Defect ${item.id} · ${item.meta}`}</p>
                   </div>
-                  <Badge tone={priorityTone[t.priority]}>{labelize(t.priority)}</Badge>
+                  <Badge tone={item.tone}>{item.badge}</Badge>
                 </div>
-              );
-            })}
-            {upcomingDeadlines.length === 0 && <p className="py-4 text-center text-xs text-slate-400">No open tasks</p>}
+              ))}
+            {myTasks === 0 && myDefects.length === 0 && <p className="py-4 text-center text-xs text-slate-400">Nothing assigned to you — nice.</p>}
           </CardContent>
         </Card>
+      )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Recently executed tests</CardTitle>
-            <CardDescription>Latest QA activity</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {recentTests.map((tc) => (
-              <Link key={tc.id} to="/test-cases" className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5 hover:border-blue-200">
-                <span className="rounded-md bg-slate-100 p-1.5 text-slate-500">
-                  <FlaskConical className="h-3.5 w-3.5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-slate-900">{tc.title}</p>
-                  <p className="text-[11px] text-slate-500">{tc.id} · {formatDate(tc.lastExecutedAt)}</p>
-                </div>
-                <Badge tone={testStatusTone[tc.status]}>{labelize(tc.status)}</Badge>
+      {appRole === "project_manager" && (
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Card>
+            <CardHeader className="flex-row items-center justify-between">
+              <div>
+                <CardTitle>Projects I own</CardTitle>
+                <CardDescription>Progress on the projects you lead</CardDescription>
+              </div>
+              <Link to="/projects" className="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+                All projects <ArrowRight className="h-3 w-3" />
               </Link>
-            ))}
-            <Link to="/test-runs" className="flex items-center justify-center gap-1 pt-1 text-xs font-medium text-blue-600 hover:text-blue-700">
-              View all test runs <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardContent>
-        </Card>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {managedProjects.slice(0, 4).map((p) => {
+                const pt = tasks.filter((t) => t.projectId === p.id);
+                const done = pt.filter((t) => t.status === "done").length;
+                return (
+                  <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-lg border border-slate-100 p-3 transition-colors hover:border-teal-200 hover:bg-teal-50/30">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
+                      <Badge tone={projectStatusTone[p.status]}>{labelize(p.status)}</Badge>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <ProgressBar value={percent(done, pt.length)} className="w-28" />
+                      <span className="text-[11px] text-slate-500">{percent(done, pt.length)}%</span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-slate-400">Due {formatDate(p.deadline)}</p>
+                  </Link>
+                );
+              })}
+              {managedProjects.length === 0 && <p className="py-4 text-center text-xs text-slate-400">You don't own any projects yet</p>}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex-row items-center justify-between">
+              <div>
+                <CardTitle>Delivery risks</CardTitle>
+                <CardDescription>Overdue work and hot defects across the team</CardDescription>
+              </div>
+              <Link to="/reports" className="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+                Full reports <ArrowRight className="h-3 w-3" />
+              </Link>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {tasks
+                .filter((t) => t.status !== "done" && t.dueDate < new Date().toISOString().slice(0, 10))
+                .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+                .slice(0, 3)
+                .map((t) => {
+                  const assignee = users.find((u) => u.id === t.assigneeId);
+                  return (
+                    <div key={t.id} className="flex items-center gap-3 rounded-lg border border-red-100 bg-red-50/40 p-2.5">
+                      <span className="rounded-md bg-red-50 p-1.5 text-red-600"><AlertTriangle className="h-3.5 w-3.5" /></span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-slate-900">{t.title}</p>
+                        <p className="text-[11px] text-slate-500">{assignee?.name ?? "Unassigned"} · {dueLabel(t.dueDate)}</p>
+                      </div>
+                      <Badge tone="red">{labelize(t.priority)}</Badge>
+                    </div>
+                  );
+                })}
+              {defects
+                .filter((d) => d.status === "open" && (d.severity === "critical" || d.severity === "high"))
+                .slice(0, 2)
+                .map((d) => (
+                  <Link key={d.id} to="/defects" className="flex items-center gap-3 rounded-lg border border-amber-100 bg-amber-50/40 p-2.5 hover:border-amber-200">
+                    <span className="rounded-md bg-amber-50 p-1.5 text-amber-600"><Bug className="h-3.5 w-3.5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-slate-900">{d.id} · {d.title}</p>
+                      <p className="text-[11px] text-slate-500">{labelize(d.severity)} · reported {formatDate(d.reportedAt)}</p>
+                    </div>
+                    <Badge tone="amber">Open</Badge>
+                  </Link>
+                ))}
+              {teamOverdue === 0 && <p className="py-4 text-center text-xs text-emerald-600">Nothing overdue — on track</p>}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Shared context strip — differs in emphasis by role */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        {appRole !== "project_manager" && (
+          <Card>
+            <CardHeader className="flex-row items-center justify-between">
+              <div>
+                <CardTitle>Recent projects</CardTitle>
+                <CardDescription>Latest workspaces</CardDescription>
+              </div>
+              <Link to="/projects" className="flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+                View all <ArrowRight className="h-3 w-3" />
+              </Link>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {recentProjects.map((p) => {
+                const pt = tasks.filter((t) => t.projectId === p.id);
+                const done = pt.filter((t) => t.status === "done").length;
+                const members = p.memberIds.map((id) => users.find((u) => u.id === id)).filter(Boolean) as User[];
+                return (
+                  <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-lg border border-slate-100 p-3 transition-colors hover:border-teal-200 hover:bg-teal-50/30">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-medium text-slate-900">{p.name}</p>
+                      <Badge tone={projectStatusTone[p.status]}>{labelize(p.status)}</Badge>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <ProgressBar value={percent(done, pt.length)} className="w-28" />
+                      <span className="text-[11px] text-slate-500">{percent(done, pt.length)}%</span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <AvatarStack members={members} />
+                      <span className="text-[11px] text-slate-400">Due {formatDate(p.deadline)}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </CardContent>
+          </Card>
+        )}
+
+        {appRole !== "developer" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Upcoming deadlines</CardTitle>
+              <CardDescription>Open tasks due soonest</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {upcomingDeadlines.map((t) => {
+                const overdue = t.dueDate < new Date().toISOString().slice(0, 10);
+                return (
+                  <div key={t.id} className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5">
+                    <span className={`rounded-md p-1.5 ${overdue ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-500"}`}>
+                      {overdue ? <AlertTriangle className="h-3.5 w-3.5" /> : <CalendarClock className="h-3.5 w-3.5" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-slate-900">{t.title}</p>
+                      <p className="text-[11px] text-slate-500">{dueLabel(t.dueDate)}</p>
+                    </div>
+                    <Badge tone={priorityTone[t.priority]}>{labelize(t.priority)}</Badge>
+                  </div>
+                );
+              })}
+              {upcomingDeadlines.length === 0 && <p className="py-4 text-center text-xs text-slate-400">No open tasks</p>}
+            </CardContent>
+          </Card>
+        )}
+
+        {appRole !== "developer" && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Recently executed tests</CardTitle>
+              <CardDescription>Latest QA activity</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {recentTests.map((tc) => (
+                <Link key={tc.id} to="/test-cases" className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5 hover:border-teal-200">
+                  <span className="rounded-md bg-slate-100 p-1.5 text-slate-500">
+                    <FlaskConical className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-slate-900">{tc.title}</p>
+                    <p className="text-[11px] text-slate-500">{tc.id} · {formatDate(tc.lastExecutedAt)}</p>
+                  </div>
+                  <Badge tone={testStatusTone[tc.status]}>{labelize(tc.status)}</Badge>
+                </Link>
+              ))}
+              <Link to="/test-runs" className="flex items-center justify-center gap-1 pt-1 text-xs font-medium text-teal-600 hover:text-teal-700">
+                View all test runs <ArrowRight className="h-3 w-3" />
+              </Link>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Team workload</CardTitle>
-          <CardDescription>Open tasks per member right now</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {workload.map(({ user, open }) => {
-              const max = Math.max(...workload.map((w) => w.open), 1);
-              return (
-                <div key={user.id} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
-                  <Avatar name={user.name} color={user.avatarColor} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-slate-900">{user.name}</p>
-                    <p className="text-[11px] text-slate-500">{labelize(user.role)}</p>
-                    <ProgressBar value={percent(open, max)} className="mt-1.5" />
+      {appRole === "project_manager" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Team workload</CardTitle>
+            <CardDescription>Open tasks per member right now</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {workload.map(({ user, open }) => {
+                const max = Math.max(...workload.map((w) => w.open), 1);
+                return (
+                  <div key={user.id} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
+                    <Avatar name={user.name} color={user.avatarColor} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-medium text-slate-900">{user.name}</p>
+                      <p className="text-[11px] text-slate-500">{labelize(user.role)}</p>
+                      <ProgressBar value={percent(open, max)} className="mt-1.5" />
+                    </div>
+                    <span className="text-sm font-semibold text-slate-900">{open}</span>
                   </div>
-                  <span className="text-sm font-semibold text-slate-900">{open}</span>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <p className="pb-2 text-center text-[11px] text-slate-400">
         {settings.workspace.name} · data stored locally in your browser
       </p>
     </div>
+  );
+}
+
+function TestQueueRow({ tc }: { tc: TestCase }) {
+  return (
+    <Link to="/test-cases" className="flex items-center gap-3 rounded-lg border border-slate-100 p-2.5 hover:border-teal-200">
+      <span className={`rounded-md p-1.5 ${tc.status === "failed" ? "bg-red-50 text-red-600" : "bg-teal-50 text-teal-600"}`}>
+        {tc.status === "failed" ? <Bug className="h-3.5 w-3.5" /> : <FlaskConical className="h-3.5 w-3.5" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-medium text-slate-900">{tc.title}</p>
+        <p className="text-[11px] text-slate-500">{tc.id} · {tc.lastExecutedAt ? `last run ${formatDate(tc.lastExecutedAt)}` : "never run"}</p>
+      </div>
+      <Badge tone={testStatusTone[tc.status]}>{labelize(tc.status)}</Badge>
+    </Link>
   );
 }
