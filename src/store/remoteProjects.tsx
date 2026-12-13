@@ -2,18 +2,21 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchWorkspace, projectsApi } from "@/lib/projectsApi";
-import type { Project, User } from "@/types";
+import { fetchTasks, tasksApi } from "@/lib/tasksApi";
+import type { Project, Task, User } from "@/types";
 
 export function useRemoteProjects() {
   const myId = useAuth().profile!.id;
   const [projects, setProjects] = useState<Project[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
-      const workspace = await fetchWorkspace(myId);
+      const [workspace, taskList] = await Promise.all([fetchWorkspace(myId), fetchTasks()]);
+      setTasks(taskList);
       setProjects(workspace.projects);
       setUsers(workspace.users);
     } catch (e) {
@@ -37,15 +40,27 @@ export function useRemoteProjects() {
         return true;
       } catch (e) {
         setError((e as Error).message);
+        await reload(); // undo any change already shown on screen
         return false;
       }
     },
     [reload],
   );
 
-  return { myId, projects, users, loading, error, clearError: () => setError(null), run, api: projectsApi };
-}
+  // Show the change at once (for drag and drop), then save it.
+  const updateTask = (id: string, patch: Partial<Task>) => {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    setTasks((list) => list.map((t) => (t.id === id ? { ...t, ...patch, projectId: t.projectId } : t)));
+    run(() => tasksApi.update(task, patch));
+  };
 
+  return {
+    myId, projects, users, tasks, loading, error,
+    clearError: () => setError(null),
+    run, updateTask, api: projectsApi,
+  };
+}
 export function ProjectsStatus({
   loading,
   error,

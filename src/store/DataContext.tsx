@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import { loadAll, persistAll, resetAll, type AppData, type AppSettings } from "@/data/storage";
 import { daysAhead } from "@/data/mockData";
 import { ProjectsStatus, useRemoteProjects } from "@/store/remoteProjects";
+import { tasksApi } from "@/lib/tasksApi";
 import type {
   Defect, Notification, Project, Task, TestCase, TestRun, User,
 } from "@/types";
@@ -27,7 +28,7 @@ interface DataContextValue {
   updateProject: (id: string, patch: Partial<Project>) => void;
   deleteProject: (id: string) => void;
   // tasks
-  createTask: (t: Omit<Task, "id" | "createdAt">) => Task;
+  createTask: (t: Omit<Task, "id" | "createdAt">) => void;
   updateTask: (id: string, patch: Partial<Task>) => void;
   deleteTask: (id: string) => void;
   // users
@@ -236,7 +237,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     currentUserId: remote.myId,
     projects: remote.projects,
     users: remote.users,
-    tasks: inProject(value.tasks),
+        tasks: remote.tasks,
+    createTask: (t) => {
+      remote.run(() => tasksApi.create(t));
+    },
+    updateTask: remote.updateTask,
+    deleteTask: (id) => {
+      remote.run(() => tasksApi.remove(id));
+    },
     testCases: inProject(value.testCases),
     testRuns: inProject(value.testRuns),
     defects: inProject(value.defects),

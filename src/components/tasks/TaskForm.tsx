@@ -88,13 +88,16 @@ export function TaskForm({
           <Textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="Details, acceptance criteria..." />
         </Field>
         <Field label="Project">
-          <Select value={form.projectId} onChange={(e) => set("projectId", e.target.value)}>
+                    <Select
+            value={form.projectId}
+            onChange={(e) => setForm((f) => ({ ...f, projectId: e.target.value, assigneeId: currentUserId }))}
+          >
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </Select>
         </Field>
         <Field label="Assignee">
           <Select value={form.assigneeId} onChange={(e) => set("assigneeId", e.target.value)}>
-            {users.filter((u) => u.role !== "viewer").map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            {users.filter((u) => projects.find((p) => p.id === form.projectId)?.memberIds.includes(u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </Select>
         </Field>
         <Field label="Status">
