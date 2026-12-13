@@ -20,7 +20,8 @@ const taskColumns: TaskStatus[] = ["todo", "in-progress", "in-review", "done"];
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { projects, tasks, users, testCases, defects, updateProject } = useData();
+  const { projects, tasks, users, testCases, defects, updateProject, addProjectMember } = useData();
+  const [memberEmail, setMemberEmail] = useState("");
   const project = projects.find((p) => p.id === id);
   const [milestoneModal, setMilestoneModal] = useState(false);
   const [milestoneTitle, setMilestoneTitle] = useState("");
@@ -100,10 +101,29 @@ export default function ProjectDetailPage() {
                 <Avatar name={m.name} color={m.avatarColor} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium text-slate-900">{m.name}</p>
-                  <p className="text-[11px] text-slate-500">{labelize(m.role)}</p>
+                                    <p className="text-[11px] text-slate-500">{labelize(m.role)}</p>
                 </div>
               </div>
             ))}
+            <form
+              className="flex gap-2 pt-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (await addProjectMember?.(project.id, memberEmail.trim())) setMemberEmail("");
+              }}
+            >
+              <input
+                type="email"
+                required
+                value={memberEmail}
+                onChange={(e) => setMemberEmail(e.target.value)}
+                placeholder="Add member by email"
+                className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              />
+              <button type="submit" className="rounded-md bg-blue-600 px-3 text-xs font-medium text-white">
+                Add
+              </button>
+            </form>
           </CardContent>
         </Card>
 

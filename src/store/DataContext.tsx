@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { loadAll, persistAll, resetAll, type AppData, type AppSettings } from "@/data/storage";
 import { daysAhead } from "@/data/mockData";
+import { ProjectsStatus, useRemoteProjects } from "@/store/remoteProjects";
 import type {
   Defect, Notification, Project, Task, TestCase, TestRun, User,
 } from "@/types";
@@ -21,7 +22,8 @@ interface DataContextValue {
   settings: AppSettings;
   currentUserId: string;
   // projects
-  createProject: (p: Omit<Project, "id" | "milestones">) => Project;
+  createProject: (p: Omit<Project, "id" | "milestones">) => void;
+  addProjectMember?: (projectId: string, email: string) => Promise<boolean>;
   updateProject: (id: string, patch: Partial<Project>) => void;
   deleteProject: (id: string) => void;
   // tasks
@@ -64,7 +66,7 @@ export function useData(): DataContextValue {
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<AppData>(() => loadAll());
-
+  const remote = useRemoteProjects();
   useEffect(() => {
     persistAll(data);
   }, [data]);
@@ -225,7 +227,36 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     };
   }, [data]);
 
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+    // Projects and their members come from the backend. The rest is still local.
+  const ids = new Set(remote.projects.map((p) => p.id));
+  const inProject = <T extends { projectId: string }>(items: T[]) => items.filter((i) => ids.has(i.projectId));
+
+  const merged: DataContextValue = {
+    ...value,
+    currentUserId: remote.myId,
+    projects: remote.projects,
+    users: remote.users,
+    tasks: inProject(value.tasks),
+    testCases: inProject(value.testCases),
+    testRuns: inProject(value.testRuns),
+    defects: inProject(value.defects),
+    createProject: (p) => {
+      remote.run(() => remote.api.create(p));
+    },
+    updateProject: (id, patch) => {
+      remote.run(() => remote.api.update(id, patch));
+    },
+    deleteProject: async (id) => {
+      if (await remote.run(() => remote.api.remove(id))) value.deleteProject(id);
+    },
+    addProjectMember: (id, email) => remote.run(() => remote.api.addMember(id, email)),
+  };
+
+  return (
+    <ProjectsStatus loading={remote.loading} error={remote.error} onClose={remote.clearError}>
+      <DataContext.Provider value={merged}>{children}</DataContext.Provider>
+    </ProjectsStatus>
+  );
 }
 
 // Convenience selectors used across pages

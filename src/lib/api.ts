@@ -28,7 +28,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const detail = typeof body?.detail === "string" ? body.detail : body?.message;
+    let detail = typeof body?.detail === "string" ? body.detail : body?.message;
+    if (Array.isArray(body?.detail)) {
+      // Validation errors (422): say which field is wrong.
+      detail = body.detail.map((d: { loc: string[]; msg: string }) => `${d.loc[d.loc.length - 1]}: ${d.msg}`).join(", ");
+    }
     throw new ApiError(detail ?? `Request failed (${response.status})`, response.status);
   }
 
