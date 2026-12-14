@@ -3,6 +3,7 @@ import { loadAll, persistAll, resetAll, type AppData, type AppSettings } from "@
 import { daysAhead } from "@/data/mockData";
 import { ProjectsStatus, useRemoteProjects } from "@/store/remoteProjects";
 import { tasksApi } from "@/lib/tasksApi";
+import { testCasesApi } from "@/lib/testCasesApi";
 import type {
   Defect, Notification, Project, Task, TestCase, TestRun, User,
 } from "@/types";
@@ -36,7 +37,7 @@ interface DataContextValue {
   updateUser: (id: string, patch: Partial<User>) => void;
   deleteUser: (id: string) => void;
   // test cases
-  createTestCase: (tc: Omit<TestCase, "id" | "lastExecutedAt">) => TestCase;
+  createTestCase: (tc: Omit<TestCase, "id" | "lastExecutedAt">) => void;
   updateTestCase: (id: string, patch: Partial<TestCase>) => void;
   deleteTestCase: (id: string) => void;
   executeTestCase: (id: string, status: "passed" | "failed" | "blocked", actualResult: string, notes: string) => void;
@@ -245,7 +246,21 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     deleteTask: (id) => {
       remote.run(() => tasksApi.remove(id));
     },
-    testCases: inProject(value.testCases),
+        testCases: remote.testCases,
+    createTestCase: (tc) => {
+      remote.run(() => testCasesApi.create(tc));
+    },
+    updateTestCase: (id, patch) => {
+      const testCase = remote.testCases.find((t) => t.id === id);
+      if (testCase) remote.run(() => testCasesApi.update(testCase, patch));
+    },
+    deleteTestCase: async (id) => {
+      // value.deleteTestCase also removes it from local test runs and defects.
+      if (await remote.run(() => testCasesApi.remove(id))) value.deleteTestCase(id);
+    },
+    executeTestCase: (id, status, actualResult) => {
+      remote.run(() => testCasesApi.execute(id, status, actualResult));
+    },
     testRuns: inProject(value.testRuns),
     defects: inProject(value.defects),
     createProject: (p) => {

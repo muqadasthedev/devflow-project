@@ -35,7 +35,7 @@ function TestCaseForm({
     actualResult: initial?.actualResult ?? "",
     priority: (initial?.priority ?? "medium") as Priority,
     type: (initial?.type ?? "functional") as TestType,
-    assigneeId: initial?.assigneeId ?? users.find((u) => u.role === "qa-engineer")?.id ?? "",
+    assigneeId: initial?.assigneeId ?? "",
     projectId: initial?.projectId ?? projects[0]?.id ?? "",
     status: (initial?.status ?? "not-run") as TestStatus,
   }));
@@ -96,13 +96,17 @@ function TestCaseForm({
           <Textarea rows={2} value={form.actualResult} onChange={(e) => set("actualResult", e.target.value)} />
         </Field>
         <Field label="Project">
-          <Select value={form.projectId} onChange={(e) => set("projectId", e.target.value)}>
+                    <Select
+            value={form.projectId}
+            onChange={(e) => setForm((f) => ({ ...f, projectId: e.target.value, assigneeId: "" }))}
+          >
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </Select>
         </Field>
         <Field label="Assigned QA engineer">
           <Select value={form.assigneeId} onChange={(e) => set("assigneeId", e.target.value)}>
-            {users.filter((u) => u.role === "qa-engineer" || u.role === "admin").map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                        <option value="">Unassigned</option>
+            {users.filter((u) => u.role === "qa-engineer" && projects.find((p) => p.id === form.projectId)?.memberIds.includes(u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </Select>
         </Field>
         <Field label="Test type">

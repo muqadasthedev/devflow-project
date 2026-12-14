@@ -3,19 +3,25 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { fetchWorkspace, projectsApi } from "@/lib/projectsApi";
 import { fetchTasks, tasksApi } from "@/lib/tasksApi";
-import type { Project, Task, User } from "@/types";
-
+import { fetchTestCases } from "@/lib/testCasesApi";
+import type { Project, Task, TestCase, User } from "@/types";
 export function useRemoteProjects() {
   const myId = useAuth().profile!.id;
   const [projects, setProjects] = useState<Project[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [testCases, setTestCases] = useState<TestCase[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
-      const [workspace, taskList] = await Promise.all([fetchWorkspace(myId), fetchTasks()]);
+        const [workspace, taskList, caseList] = await Promise.all([
+        fetchWorkspace(myId),
+        fetchTasks(),
+        fetchTestCases(),
+      ]);
+      setTestCases(caseList);
       setTasks(taskList);
       setProjects(workspace.projects);
       setUsers(workspace.users);
@@ -56,7 +62,7 @@ export function useRemoteProjects() {
   };
 
   return {
-    myId, projects, users, tasks, loading, error,
+    myId, projects, users, tasks, testCases, loading, error,
     clearError: () => setError(null),
     run, updateTask, api: projectsApi,
   };
